@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useState } from 'react';
+
+
 import { Heading } from './components/EditorialMotion';
 import ClinicalArt from './components/ClinicalArt';
 import testimonials from './data/testimonials.json';
@@ -8,7 +8,7 @@ import plans from './data/plans.json';
 import { benefitText } from './data/benefitText';
 import './home.css';
 
-gsap.registerPlugin(ScrollTrigger);
+
 
 const hospitals = [
   {
@@ -31,61 +31,6 @@ const membershipSteps = [
   ['Book your care', 'Check your available benefits and arrange a consultation or other covered service.', 'book'],
 ];
 const entryPlan = plans.find(plan => plan.planCode === 'wellnessfirst');
-
-const providers = ['1.svg', '2.svg', '4.svg', '5.svg', '6.svg', '7.svg', '8.svg', '9.png', '10.png', '11.png', '12.png', '13.svg', '14.png'];
-
-function PartnerMarquee() {
-  const root = useRef(null);
-  const [paused, setPaused] = useState(false);
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
-  const animations = useRef([]);
-
-  useEffect(() => {
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const tracks = root.current.querySelectorAll('.clinic-marquee-track');
-      animations.current = [...tracks].map((track, index) => gsap.fromTo(track,
-        { xPercent: index ? -50 : 0 },
-        { xPercent: index ? 0 : -50, duration: 42, repeat: -1, ease: 'none', paused: true }
-      ));
-      const observer = new IntersectionObserver(([entry]) => {
-        animations.current.forEach(animation => entry.isIntersecting && !pausedRef.current ? animation.play() : animation.pause());
-      });
-      observer.observe(root.current);
-      return () => {
-        observer.disconnect();
-        animations.current.forEach(animation => animation.kill());
-        animations.current = [];
-      };
-    });
-    return () => media.revert();
-  }, []);
-
-  useEffect(() => {
-    animations.current.forEach(animation => paused ? animation.pause() : animation.play());
-  }, [paused]);
-
-  return <div className="clinic-network" ref={root}>
-    <div className="clinic-network-heading">
-      <h3>Healthcare network</h3>
-      <button type="button" className="clinic-marquee-toggle" aria-pressed={paused} onClick={() => setPaused(!paused)}>
-        {paused ? 'Play logos' : 'Pause logos'}
-      </button>
-    </div>
-    <div className="clinic-marquee-groups">
-      {[providers.slice(0, 7), providers.slice(7)].map((group, index) => (
-        <div className="clinic-marquee-row" key={index}>
-          <div className="clinic-marquee-track">
-            {[0, 1].map(copy => <div className="clinic-marquee-group" key={copy} aria-hidden="true" data-copy={copy}>
-              {group.map(file => <img key={file} src={'/assets/images/partner_logo/' + file} alt="" width="108" height="42" loading="lazy" />)}
-            </div>)}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>;
-}
 
 function Icon({ type }) {
   const paths = {
@@ -146,7 +91,7 @@ function HospitalPartners() {
       })}
       </div>
     </div>
-    <PartnerMarquee />
+
   </section>;
 }
 
