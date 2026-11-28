@@ -116,16 +116,15 @@ function CareIndex({ services }) {
         <HomeLink href="/services">See all services</HomeLink>
       </div>
         <ul className="home-care-grid">
-          {services.map((service, index) => <li key={service.url}>
+          {services.map(service => <li key={service.url}>
             <a href={service.url} className="home-care-card">
               <picture>
                 <img src={'/medical/' + service.art + '.webp'}
                   srcSet={'/medical/' + service.art + '-phone.webp 520w, /medical/' + service.art + '.webp 900w'}
-                  sizes={'(max-width: 680px) calc(100vw - 36px), (max-width: 1000px) 44vw, ' + ([0, 5, 6, 7].includes(index) ? '44vw' : '22vw')}
+                  sizes="(max-width: 680px) 112px, (max-width: 1000px) 44vw, 22vw"
                   alt="" width="900" height="600" loading="lazy" decoding="async" />
               </picture>
-              <div className="home-care-copy"><h3>{service.title}</h3><p>{service.description}</p></div>
-              <span className="home-care-arrow"><Icon type="upRight" /></span>
+              <div className="home-care-copy"><h3>{service.title}</h3><p>{service.description}</p><span className="home-care-action" aria-hidden="true">Explore service<Icon type="arrow" /></span></div>
             </a>
           </li>)}
         </ul>
