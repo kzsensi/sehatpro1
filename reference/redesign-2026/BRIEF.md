@@ -383,3 +383,5 @@ The site synchronizer must merge the updated connected entry from /opt/mdoc-grid
 ## Manual plan comparison — 28 November 2026
 
 Replace the large blue plans-page banner and card grid with the supplied reference's compact heading, plan-name selectors and manually scrolling horizontal comparison cards. Each card retains Buy Now and the connected purchase popup, with a separate scrollable area for full benefits. Preserve the homepage, other routes, catalog prices and purchase endpoints. Connected app implementation: new-mdoc commit 2365709 on production/portal-release. The connected static merge source is now sehatfirstpro-20261128-plan-rail; this documentation revision refreshes the merged public release. Local browser checks passed at 320, 390 and 1440px, including manual scrolling, popup opening and page overflow.
+
+Plan card alignment follow-up: connected commit 16fba9d reserves two title lines and places GST consistently below each price. Buy Now positions match across all nine cards at 320, 390 and 1440px. Connected merge source: sehatfirstpro-20261128-plan-button-alignment. No purchase or catalog behavior changed.
