@@ -373,3 +373,9 @@ The testimonial update is pushed separately as 371f2a3. The appointment redesign
 This instruction supersedes the local appointment-preview request above. Restore the original illustrated appointment panels and remove the local preview files. Do not recreate that preview. Use the approved homepage header/menu on every public route, replacing the legacy advertising strip and dropdown navigation shown below. Preserve non-home page bodies, footers, plan data, purchase destination and login targets. The current implementation and verification are documented in NAVIGATION.md.
 
 ![Rejected legacy banner and mobile dropdown on another page.](brief-images/rejected-other-page-menu.png)
+
+## Connected plan purchase popup — 28 November 2026
+
+The live non-home plan pages are served by the mDoc partner app in new-mdoc, not the static redesign plan component. The requested View plan → Buy Now → details modal → verification → payment change is implemented there in commit bda5a2e (production/portal-release). It adds the referenced personal fields, Self Buy / Buy Through Agent with server-validated tenant agent code, and preserves the existing OTP and payment endpoints.
+
+The site synchronizer must merge the updated connected entry from /opt/mdoc-gridhar-production/sites/sehatfirstpro-20261125-checkout while preserving this repository's homepage. A new GitHub revision selects a newly merged static release so an existing release directory cannot leave the old inline form visible. The connected legacy source now points to the popup release. Production browser verification confirmed Buy Now is present, personal fields are hidden before opening, the popup works at 390 and 1440px, and the homepage/network-strip removal is preserved. No real OTP, enrollment or payment was submitted during verification.
