@@ -78,6 +78,11 @@ function Footer({ home = false }) {
 
 export default function App() {
   useEffect(() => { document.title = 'OPD & wellness memberships | SehatFirstPro'; }, []);
+  useEffect(() => {
+    if (window.location.hash !== '#hospitals') return;
+    const frame = requestAnimationFrame(() => document.getElementById('hospitals')?.scrollIntoView({ behavior: 'instant' }));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return <div className="site-shell site-shell--home">
     <Cursor />

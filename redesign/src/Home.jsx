@@ -3,27 +3,13 @@ import { useState } from 'react';
 
 import { Heading } from './components/EditorialMotion';
 import ClinicalArt from './components/ClinicalArt';
+import HospitalNetwork from './components/HospitalNetwork';
 import testimonials from './data/testimonials.json';
 import plans from './data/plans.json';
 import { benefitText } from './data/benefitText';
 import './home.css';
 
 
-
-const hospitals = [
-  {
-    name: 'Medicare Hospital',
-    address: 'M.G. Tower, Kolar Road, Bhopal',
-    logo: 'medicare',
-    size: [360, 420],
-  },
-  {
-    name: 'Care and Cure Hospital',
-    address: 'Mandideep',
-    logo: 'care-and-cure',
-    size: [820, 167],
-  },
-];
 
 const membershipSteps = [
   ['Choose your plan', 'Compare benefits, annual prices and who each plan covers.', 'choose'],
@@ -39,8 +25,6 @@ function Icon({ type }) {
     support: 'M4 14v-3a8 8 0 0 1 16 0v3M4 11H3v6h4v-6H4Zm16 0h1v6h-4v-6h3Zm0 6a4 4 0 0 1-4 4h-3',
     arrow: 'M4 12h15m-6-6 6 6-6 6',
     left: 'M20 12H5m6-6-6 6 6 6',
-    upRight: 'M6 18 18 6M7 6h11v11',
-    pin: 'M19 10c0 4.2-7 10-7 10s-7-5.8-7-10a7 7 0 1 1 14 0ZM14 10a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z',
     check: 'm5 12 4 4L19 6',
   };
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
@@ -71,30 +55,6 @@ function Hero() {
   </section>;
 }
 
-function HospitalPartners() {
-  return <section className="clinic-frame clinic-section clinic-partners" aria-labelledby="clinic-partner-title">
-    <div className="clinic-directory">
-      <h2 id="clinic-partner-title">Our hospital partners</h2>
-      <div className="clinic-hospital-grid">
-      {hospitals.map(hospital => {
-        const search = encodeURIComponent(hospital.name + ' ' + hospital.address);
-        return <a className="clinic-hospital" key={hospital.logo}
-          href={'https://www.google.com/maps/search/?api=1&query=' + search}>
-          <span className={'clinic-hospital-logo ' + hospital.logo}><img src={'/nearby/' + hospital.logo + '.webp'} alt=""
-            width={hospital.size[0]} height={hospital.size[1]} loading="lazy" decoding="async" /></span>
-          <span className="clinic-hospital-info">
-            <strong>{hospital.name}</strong>
-            <span><Icon type="pin" />{hospital.address}</span>
-          </span>
-          <span className="clinic-forward"><Icon type="upRight" /></span>
-        </a>;
-      })}
-      </div>
-    </div>
-
-  </section>;
-}
-
 function About() {
   return <section className="clinic-frame clinic-section clinic-about" id="about" aria-labelledby="clinic-about-title">
     <div className="clinic-about-copy">
@@ -110,13 +70,15 @@ function About() {
 }
 
 function CareIndex({ services }) {
+  const priority = { tele: 0, video: 1, clinic: 2, mental: 3 };
+  const orderedServices = [...services].sort((a, b) => (priority[a.art] ?? 4) - (priority[b.art] ?? 4));
   return <section className="clinic-frame clinic-section home-care" id="care" aria-labelledby="clinic-care-title">
       <div className="home-section-heading">
         <div><Heading id="clinic-care-title">Healthcare services</Heading><p>Care for your everyday health.</p></div>
         <HomeLink href="/services">See all services</HomeLink>
       </div>
         <ul className="home-care-grid">
-          {services.map(service => <li key={service.url}>
+          {orderedServices.map(service => <li key={service.url}>
             <a href={service.url} className="home-care-card">
               <picture>
                 <img src={'/medical/' + service.art + '.webp'}
@@ -205,8 +167,8 @@ function MemberStories() {
 export default function Home({ services }) {
   return <div className="clinic-home">
     <Hero />
-    <HospitalPartners />
     <CareIndex services={services} />
+    <HospitalNetwork />
     <About />
     <WhyChoose />
     <Journey />
