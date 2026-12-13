@@ -1,0 +1,176 @@
+.facility-directory-view {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c4def0;
+  border-radius: 9px;
+  background: #edf6fc;
+  color: #06477e;
+  font-size: .9rem;
+  font-weight: 750;
+}
+
+.facility-directory-view svg,
+.facility-directory-heading button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.facility-directory-view:hover { background: #dceef9; }
+.hospital-network-search > [role='status'] { margin-inline-start: auto; }
+
+.facility-directory-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 510px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--network-line);
+  background: #fff;
+  color: var(--network-ink);
+  box-shadow: -18px 0 55px #10284426;
+}
+
+.facility-directory-panel::backdrop { background: #152a46a0; }
+.facility-directory-panel[open] { animation: facility-directory-in 190ms cubic-bezier(.2,.75,.35,1) both; }
+
+@keyframes facility-directory-in {
+  from { transform: translateX(28px); opacity: .55; }
+}
+
+.facility-directory-content {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.facility-directory-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px 13px;
+  border-bottom: 1px solid var(--network-line);
+}
+
+.site-shell .facility-directory-heading h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+}
+
+.facility-directory-heading button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--network-line);
+  border-radius: 9px;
+  background: #f4f8fb;
+  color: var(--network-link);
+}
+
+.facility-directory-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 14px 22px 8px;
+  background: #f7fafc;
+}
+
+.facility-directory-filters label,
+.facility-directory-field {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: var(--network-muted);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.facility-directory-query { grid-column: 1 / -1; }
+
+.facility-directory-filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #bdcedc;
+  border-radius: 8px;
+  font: inherit;
+  font-size: .94rem;
+  color: var(--network-ink);
+  background: #fff;
+}
+
+.facility-directory-filters :is(input, select):focus-visible,
+.facility-directory-results:focus-visible {
+  outline: 2px solid #0870c6;
+  outline-offset: -2px;
+}
+
+.facility-directory-count {
+  margin: 0;
+  padding: 4px 22px 11px;
+  border-bottom: 1px solid var(--network-line);
+  background: #f7fafc;
+  color: var(--network-muted);
+  font-size: .9rem;
+}
+
+.facility-directory-results {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.facility-directory-results ul {
+  margin: 0;
+  padding: 0 22px max(12px, env(safe-area-inset-bottom));
+  list-style: none;
+}
+
+.facility-directory-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--network-line);
+}
+
+.facility-directory-row:last-child { border-bottom: 0; }
+.facility-directory-row .hospital-network-text { gap: 4px; }
+.hospital-network-text > .facility-directory-type { color: #315c7c; font-size: .77rem; }
+.facility-directory-empty { margin: 0; padding: 20px 22px; color: var(--network-muted); }
+
+@media (max-width: 520px) {
+  .hospital-network-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+  }
+  .hospital-network-search label { grid-column: 1; max-width: none; }
+  .hospital-network-search > [role='status'] { grid-column: 1; grid-row: 2; margin-inline-start: 0; }
+  .facility-directory-view { grid-column: 2; grid-row: 1; }
+  .facility-directory-heading,
+  .facility-directory-filters,
+  .facility-directory-count,
+  .facility-directory-results ul { padding-inline: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facility-directory-panel[open] { animation: none; }
+}
