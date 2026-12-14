@@ -1,22 +1,24 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { hospitalCities } from '../data/hospitalPartners';
+import delhiFacilities from '../data/delhiFacilities.json';
 import legacyFacilities from '../data/legacyFacilities.json';
 import './hospital-network.css';
 import './hospital-network-locations.css';
 import './facility-directory-panel.css';
 
 const originalEntries = hospitalCities.flatMap(city => city.hospitals.map(hospital => ({ city, hospital })));
-const legacyEntries = legacyFacilities.map(hospital => ({
+const regionalEntries = [...legacyFacilities, ...delhiFacilities].map(hospital => ({
   hospital,
-  city: { id: hospital.city.toLowerCase(), name: hospital.city, region: hospital.state },
+  city: { id: hospital.city.toLowerCase(), name: hospital.city, region: hospital.region ?? hospital.state },
 }));
-const entries = [...originalEntries, ...legacyEntries];
+const entries = [...originalEntries, ...regionalEntries];
 const originalMarks = originalEntries.filter(({ hospital }) => hospital.logo);
 const locationFilters = [
   ...hospitalCities.map(({ id, name }) => ({ id, name, matches: city => city.id === id })),
   { id: 'ranchi', name: 'Ranchi', matches: city => city.id === 'ranchi' },
   { id: 'bihar', name: 'Bihar', matches: city => city.region === 'Bihar' },
   { id: 'jharkhand', name: 'Jharkhand', matches: city => city.region === 'Jharkhand' },
+  { id: 'delhi-ncr', name: 'Delhi NCR', matches: city => city.region === 'Delhi NCR' },
   { id: 'all', name: 'All cities', matches: () => true },
 ];
 const defaultLocation = locationFilters[0].id;
@@ -162,7 +164,9 @@ function LogoArc({ paused, reduced, arcEntries, location }) {
 
 function HospitalEntry({ hospital, city, showCity, inPanel = false }) {
   const place = (showCity || !hospital.area) ? city.name || city.region : '';
-  const detail = [place, hospital.area].filter(Boolean).join(' · ');
+  const detail = inPanel && hospital.region && hospital.address
+    ? hospital.address
+    : [place, hospital.area].filter(Boolean).join(' · ');
   const type = hospital.type ?? 'hospital';
   return <li className={inPanel ? 'facility-directory-row' : 'hospital-network-entry'}>
     <HospitalMark hospital={hospital} />
@@ -175,7 +179,7 @@ function HospitalEntry({ hospital, city, showCity, inPanel = false }) {
 }
 
 function matchesSearch({ hospital, city }, query) {
-  return [hospital.name, hospital.area, hospital.address, city.name, city.region]
+  return [hospital.name, hospital.area, hospital.address, hospital.state, city.name, city.region]
     .some(value => value?.toLowerCase().includes(query));
 }
 
@@ -291,11 +295,13 @@ export default function HospitalNetwork() {
   const query = search.trim().toLowerCase();
   const results = query ? locations.filter(entry => matchesSearch(entry, query)) : locations;
   const density = results.length === 1 ? 'solo' : results.length <= 4 ? 'few' : 'many';
-  const localMarks = locations.filter(({ hospital }) => hospital.id && hospital.logo);
+  const localMarks = [...new Map(locations
+    .filter(({ hospital }) => hospital.id && hospital.logo)
+    .map(entry => [entry.hospital.logo, entry])).values()];
   const featuredMarks = selected === 'all' ? [...originalMarks, ...localMarks].slice(0, 12)
     : localMarks.length ? [...localMarks.slice(0, 8), ...originalMarks.slice(0, Math.max(0, 6 - localMarks.length))]
       : originalMarks;
-  const showCity = ['bihar', 'jharkhand', 'all'].includes(selected) || density === 'solo';
+  const showCity = ['bihar', 'jharkhand', 'delhi-ncr', 'all'].includes(selected) || density === 'solo';
 
   return <section id="hospitals" className="hospital-network clinic-frame" data-concept="city-spread" data-density={density}
       data-motion-paused={paused ? '' : undefined} aria-labelledby={headingId}>
