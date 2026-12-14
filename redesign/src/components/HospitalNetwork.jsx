@@ -18,7 +18,7 @@ const locationFilters = [
   { id: 'ranchi', name: 'Ranchi', matches: city => city.id === 'ranchi' },
   { id: 'bihar', name: 'Bihar', matches: city => city.region === 'Bihar' },
   { id: 'jharkhand', name: 'Jharkhand', matches: city => city.region === 'Jharkhand' },
-  { id: 'delhi-ncr', name: 'Delhi NCR', matches: city => city.region === 'Delhi NCR' },
+  { id: 'delhi-ncr', name: 'Delhi', matches: city => city.region === 'Delhi NCR' },
   { id: 'all', name: 'All cities', matches: () => true },
 ];
 const defaultLocation = locationFilters[0].id;
