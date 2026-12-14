@@ -111,27 +111,6 @@
   box-shadow: 0 0 0 2px #8ec1e34a, 0 3px 10px #14274912;
 }
 
-.hospital-network-motion {
-  position: absolute;
-  z-index: 2;
-  right: 9px;
-  bottom: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 8px;
-  font-size: .79rem;
-  font-weight: 700;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 8px;
-  color: var(--network-stage-ink);
-  background: var(--network-stage);
-}
-.hospital-network-motion svg { width: 16px; height: 16px; flex: none; }
 .hospital-network-cities {
   display: flex;
   flex-wrap: wrap;
@@ -183,7 +162,6 @@
 }
 .hospital-network-text > span { font-size: .835rem; color: var(--network-muted); line-height: 1.2; }
 .hospital-network button:focus-visible { outline: 2px solid #0870c6; outline-offset: 2px; z-index: 2; }
-.hospital-network-motion:focus-visible { outline-offset: -4px; }
 
 .hospital-network {
   --directory-gap: 10px;
@@ -343,8 +321,6 @@
   }
   .hospital-network-cities button { padding-inline: 2px; font-size: clamp(.75rem, 3.5vw, .95rem); }
   .hospital-network .hospital-network-tile .hospital-network-mark { border-radius: 7px; }
-  .hospital-network-motion { right: 2px; bottom: 5px; padding: 0; }
-  .hospital-network-motion > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .hospital-network-mark { width: 47px; height: 36px; }
   .hospital-network-text strong { font-size: .94rem; }
   .hospital-network-text > span { font-size: .82rem; }
@@ -358,13 +334,10 @@
   .hospital-network { margin-top: 37px; }
 }
 @media (hover: hover) {
-  .hospital-network-cities button,
-  .hospital-network-motion { transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+  .hospital-network-cities button { transition: background-color 150ms ease-out, border-color 150ms ease-out; }
   .hospital-network .hospital-network-cities button:hover { background: var(--network-hover); }
-  .hospital-network-motion:hover { box-shadow: inset 0 0 0 1px var(--network-stage-border); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hospital-network-tile .hospital-network-mark,
-  .hospital-network-cities button,
-  .hospital-network-motion { transition: none; }
+  .hospital-network-cities button { transition: none; }
 }

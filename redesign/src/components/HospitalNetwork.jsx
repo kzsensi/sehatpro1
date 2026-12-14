@@ -28,11 +28,10 @@ const facilityTypes = {
   diagnostic_center: 'Diagnostic centre',
 };
 const cycle = 44000;
+const motionDuration = 4400;
 
 const iconPaths = {
   hospital: 'M4 21V7h5V3h6v4h5v14M2 21h20M9 21v-4h6v4M8 11h1m6 0h1m-8 3h1m6 0h1',
-  pause: 'M9 5v14m6-14v14',
-  play: 'm9 5 11 7-11 7V5Z',
   search: 'm20 20-4-4m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
   close: 'm6 6 12 12M18 6 6 18',
   next: 'm9 6 6 6-6 6',
@@ -64,9 +63,8 @@ function arcPosition(progress) {
   };
 }
 
-function LogoArc({ paused, reduced, arcEntries, location }) {
+function LogoArc({ reduced, arcEntries, location }) {
   const stage = useRef(null);
-  const playback = useRef(null);
 
   useEffect(() => {
     if (reduced || !stage.current || !arcEntries.length || !Element.prototype.animate) return;
@@ -77,15 +75,15 @@ function LogoArc({ paused, reduced, arcEntries, location }) {
     let phase = 0;
 
     function refreshPlayback() {
-      const shouldPlay = inView && !document.hidden && !element.closest('section').hasAttribute('data-motion-paused');
+      const shouldPlay = inView && !document.hidden;
       for (const animation of animations) {
-        if (shouldPlay && animation.playState !== 'running') animation.play();
+        if (shouldPlay && animation.playState === 'paused' && Number(animation.currentTime) < motionDuration - .01) animation.play();
         if (!shouldPlay && animation.playState === 'running') animation.pause();
       }
     }
 
     function sizeArc() {
-      if (animations.length) phase = Number(animations[0].currentTime || 0) % cycle;
+      if (animations.length) phase = Math.min(motionDuration, Number(animations[0].currentTime ?? 0));
       animations.forEach(animation => animation.cancel());
       const { width, height } = element.getBoundingClientRect();
       const presentation = getComputedStyle(element);
@@ -114,10 +112,13 @@ function LogoArc({ paused, reduced, arcEntries, location }) {
       if (visibleFraction < 1) keyframes.push({ ...keyframes.at(-1), offset: 1 });
       element.dataset.animated = '';
       animations = tiles.map((tile, index) => {
+        const lead = cycle * (index + .5) / tiles.length;
+        // Start each tile at a different point on the arc and settle them together.
         const animation = tile.animate(keyframes, {
           duration: cycle,
-          delay: -cycle * (index + .5) / tiles.length,
-          iterations: Infinity,
+          delay: -lead,
+          iterations: (lead + motionDuration) / cycle,
+          fill: 'both',
         });
         animation.pause();
         animation.currentTime = phase;
@@ -134,10 +135,8 @@ function LogoArc({ paused, reduced, arcEntries, location }) {
     });
     intersection.observe(element);
     document.addEventListener('visibilitychange', refreshPlayback);
-    playback.current = refreshPlayback;
 
     return () => {
-      playback.current = null;
       resize.disconnect();
       intersection.disconnect();
       document.removeEventListener('visibilitychange', refreshPlayback);
@@ -145,8 +144,6 @@ function LogoArc({ paused, reduced, arcEntries, location }) {
       delete element.dataset.animated;
     };
   }, [reduced]);
-
-  useEffect(() => playback.current?.(), [paused]);
 
   return <div className="hospital-network-arc-window" aria-hidden="true">
     <div ref={stage} className="hospital-network-arc">
@@ -272,7 +269,6 @@ export default function HospitalNetwork() {
     return locationFilters.find(filter => filter.id === preset)?.id ?? defaultLocation;
   });
   const [search, setSearch] = useState('');
-  const [paused, setPaused] = useState(false);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [reduced, setReduced] = useState(() => typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -304,16 +300,11 @@ export default function HospitalNetwork() {
   const showCity = ['bihar', 'jharkhand', 'delhi-ncr', 'all'].includes(selected) || density === 'solo';
 
   return <section id="hospitals" className="hospital-network clinic-frame" data-concept="city-spread" data-density={density}
-      data-motion-paused={paused ? '' : undefined} aria-labelledby={headingId}>
+      aria-labelledby={headingId}>
     <div className="hospital-network-stage">
-      <LogoArc key={selected} paused={paused} reduced={reduced} arcEntries={featuredMarks}
+      <LogoArc key={selected} reduced={reduced} arcEntries={featuredMarks}
         location={selected !== defaultLocation && selected !== 'all' ? location : null} />
       <h2 id={headingId}>Hospital partners</h2>
-      {!reduced && <button className="hospital-network-motion" type="button"
-          onClick={() => setPaused(value => !value)}>
-        <Icon name={paused ? 'play' : 'pause'} />
-        <span>{paused ? 'Play motion' : 'Pause motion'}</span>
-      </button>}
     </div>
     <div className="hospital-network-directory">
       <div className="hospital-network-cities" role="group" aria-label="Filter facilities by location">
